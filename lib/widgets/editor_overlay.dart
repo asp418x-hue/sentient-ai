@@ -1,6 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:pty/pty.dart';
+import 'package:flutter_pty/flutter_pty.dart';
 import 'package:xterm/xterm.dart';
 
 class NeovimEditorOverlay extends StatefulWidget {
@@ -14,7 +15,7 @@ class NeovimEditorOverlay extends StatefulWidget {
 
 class _NeovimEditorOverlayState extends State<NeovimEditorOverlay> {
   final terminal = Terminal();
-  PseudoTerminal? pty;
+  Pty? pty;
   final TerminalController terminalController = TerminalController();
 
   @override
@@ -25,23 +26,23 @@ class _NeovimEditorOverlayState extends State<NeovimEditorOverlay> {
 
   void _startPty() {
     try {
-      final newPty = PseudoTerminal.start(
+      final newPty = Pty.start(
         'nvim',
-        [],
+        arguments: const [],
         environment: Platform.environment,
       );
       pty = newPty;
 
-      newPty.out.listen((data) {
-        terminal.write(data);
+      newPty.output.listen((data) {
+        terminal.write(utf8.decode(data, allowMalformed: true));
       });
 
       terminal.onOutput = (data) {
-        newPty.write(data);
+        newPty.write(utf8.encode(data));
       };
 
       terminal.onResize = (width, height, pixelWidth, pixelHeight) {
-        newPty.resize(width, height);
+        newPty.resize(height, width);
       };
 
       newPty.exitCode.then((_) {

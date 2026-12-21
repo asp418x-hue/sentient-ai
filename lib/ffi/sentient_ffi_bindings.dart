@@ -47,20 +47,20 @@ final class NativeAnomalyResult extends Struct {
   external bool thresholdCrossed;
 }
 
-typedef _InitC = Int32 Function();
-typedef _InitDart = int Function();
+typedef InitC = Int32 Function();
+typedef InitDart = int Function();
 
-typedef _GetFovC = Int32 Function(Uint64 orchId, Pointer<NativeFov> outFov);
-typedef _GetFovDart = int Function(int orchId, Pointer<NativeFov> outFov);
+typedef GetFovC = Int32 Function(Uint64 orchId, Pointer<NativeFov> outFov);
+typedef GetFovDart = int Function(int orchId, Pointer<NativeFov> outFov);
 
-typedef _RecordEventC = Int32 Function(
+typedef RecordEventC = Int32 Function(
   Uint64 orchId,
   IntPtr subagentId,
   Pointer<Utf8> event,
   Bool success,
   Pointer<Utf8> detail,
 );
-typedef _RecordEventDart = int Function(
+typedef RecordEventDart = int Function(
   int orchId,
   int subagentId,
   Pointer<Utf8> event,
@@ -68,103 +68,103 @@ typedef _RecordEventDart = int Function(
   Pointer<Utf8> detail,
 );
 
-typedef _ThermalSampleC = Int32 Function(
+typedef ThermalSampleC = Int32 Function(
   Uint32 zoneId,
   Double simulatedTemp,
   Double criticalTemp,
   Pointer<NativeThermalSample> outSample,
 );
-typedef _ThermalSampleDart = int Function(
+typedef ThermalSampleDart = int Function(
   int zoneId,
   double simulatedTemp,
   double criticalTemp,
   Pointer<NativeThermalSample> outSample,
 );
 
-typedef _ClassifyC = Int32 Function(
+typedef ClassifyC = Int32 Function(
   Uint64 frameId,
   Pointer<NativeAnomalyResult> outResult,
 );
-typedef _ClassifyDart = int Function(
+typedef ClassifyDart = int Function(
   int frameId,
   Pointer<NativeAnomalyResult> outResult,
 );
 
-typedef _ZeroArgJsonC = Pointer<Utf8> Function();
-typedef _ZeroArgJsonDart = Pointer<Utf8> Function();
+typedef ZeroArgJsonC = Pointer<Utf8> Function();
+typedef ZeroArgJsonDart = Pointer<Utf8> Function();
 
-typedef _U64JsonC = Pointer<Utf8> Function(Uint64 orchId);
-typedef _U64JsonDart = Pointer<Utf8> Function(int orchId);
+typedef U64JsonC = Pointer<Utf8> Function(Uint64 orchId);
+typedef U64JsonDart = Pointer<Utf8> Function(int orchId);
 
-typedef _OneArgJsonC = Pointer<Utf8> Function(Pointer<Utf8> requestJson);
-typedef _OneArgJsonDart = Pointer<Utf8> Function(Pointer<Utf8> requestJson);
+typedef OneArgJsonC = Pointer<Utf8> Function(Pointer<Utf8> requestJson);
+typedef OneArgJsonDart = Pointer<Utf8> Function(Pointer<Utf8> requestJson);
 
-typedef _U64AndJsonC = Pointer<Utf8> Function(
+typedef U64AndJsonC = Pointer<Utf8> Function(
   Uint64 orchId,
   Pointer<Utf8> requestJson,
 );
-typedef _U64AndJsonDart = Pointer<Utf8> Function(
+typedef U64AndJsonDart = Pointer<Utf8> Function(
   int orchId,
   Pointer<Utf8> requestJson,
 );
 
-typedef _FreeStringC = Void Function(Pointer<Utf8> ptr);
-typedef _FreeStringDart = void Function(Pointer<Utf8> ptr);
+typedef FreeStringC = Void Function(Pointer<Utf8> ptr);
+typedef FreeStringDart = void Function(Pointer<Utf8> ptr);
 
 /// Low-level FFI bindings to the unified `libsentient_ai` dynamic library.
 class SentientFfiBindings {
   final DynamicLibrary _lib;
 
-  late final _InitDart sentientInit;
-  late final _ZeroArgJsonDart sentientHealth;
-  late final _GetFovDart sentientGetFov;
-  late final _RecordEventDart sentientRecordEvent;
-  late final _ThermalSampleDart sentientThermalSample;
-  late final _ClassifyDart sentientClassify;
-  late final _U64JsonDart sentientStatus;
-  late final _OneArgJsonDart sentientRecordEventJson;
-  late final _OneArgJsonDart sentientExecutePayload;
-  late final _U64AndJsonDart sentientDispatch;
-  late final _OneArgJsonDart sentientCbtEvaluate;
-  late final _OneArgJsonDart sentientCryptoEncrypt;
-  late final _OneArgJsonDart sentientCryptoDecrypt;
-  late final _OneArgJsonDart sentientCryptoHash;
-  late final _OneArgJsonDart sentientCryptoAnalyze;
-  late final _FreeStringDart sentientFreeString;
+  late final InitDart sentientInit;
+  late final ZeroArgJsonDart sentientHealth;
+  late final GetFovDart sentientGetFov;
+  late final RecordEventDart sentientRecordEvent;
+  late final ThermalSampleDart sentientThermalSample;
+  late final ClassifyDart sentientClassify;
+  late final U64JsonDart sentientStatus;
+  late final OneArgJsonDart sentientRecordEventJson;
+  late final OneArgJsonDart sentientExecutePayload;
+  late final U64AndJsonDart sentientDispatch;
+  late final OneArgJsonDart sentientCbtEvaluate;
+  late final OneArgJsonDart sentientCryptoEncrypt;
+  late final OneArgJsonDart sentientCryptoDecrypt;
+  late final OneArgJsonDart sentientCryptoHash;
+  late final OneArgJsonDart sentientCryptoAnalyze;
+  late final FreeStringDart sentientFreeString;
 
   SentientFfiBindings(this._lib) {
     sentientInit =
-        _lib.lookupFunction<_InitC, _InitDart>('sentient_init');
+        _lib.lookupFunction<InitC, InitDart>('sentient_init');
     sentientHealth =
-        _lib.lookupFunction<_ZeroArgJsonC, _ZeroArgJsonDart>('sentient_health');
+        _lib.lookupFunction<ZeroArgJsonC, ZeroArgJsonDart>('sentient_health');
     sentientGetFov =
-        _lib.lookupFunction<_GetFovC, _GetFovDart>('sentient_get_fov');
+        _lib.lookupFunction<GetFovC, GetFovDart>('sentient_get_fov');
     sentientRecordEvent = _lib
-        .lookupFunction<_RecordEventC, _RecordEventDart>('sentient_record_event');
-    sentientThermalSample = _lib.lookupFunction<_ThermalSampleC,
-        _ThermalSampleDart>('sentient_thermal_sample');
+        .lookupFunction<RecordEventC, RecordEventDart>('sentient_record_event');
+    sentientThermalSample = _lib.lookupFunction<ThermalSampleC,
+        ThermalSampleDart>('sentient_thermal_sample');
     sentientClassify =
-        _lib.lookupFunction<_ClassifyC, _ClassifyDart>('sentient_classify');
+        _lib.lookupFunction<ClassifyC, ClassifyDart>('sentient_classify');
     sentientStatus =
-        _lib.lookupFunction<_U64JsonC, _U64JsonDart>('sentient_status');
-    sentientRecordEventJson = _lib.lookupFunction<_OneArgJsonC,
-        _OneArgJsonDart>('sentient_record_event_json');
-    sentientExecutePayload = _lib.lookupFunction<_OneArgJsonC, _OneArgJsonDart>(
+        _lib.lookupFunction<U64JsonC, U64JsonDart>('sentient_status');
+    sentientRecordEventJson = _lib.lookupFunction<OneArgJsonC,
+        OneArgJsonDart>('sentient_record_event_json');
+    sentientExecutePayload = _lib.lookupFunction<OneArgJsonC, OneArgJsonDart>(
         'sentient_execute_payload');
     sentientDispatch =
-        _lib.lookupFunction<_U64AndJsonC, _U64AndJsonDart>('sentient_dispatch');
-    sentientCbtEvaluate = _lib.lookupFunction<_OneArgJsonC, _OneArgJsonDart>(
+        _lib.lookupFunction<U64AndJsonC, U64AndJsonDart>('sentient_dispatch');
+    sentientCbtEvaluate = _lib.lookupFunction<OneArgJsonC, OneArgJsonDart>(
         'sentient_cbt_evaluate');
-    sentientCryptoEncrypt = _lib.lookupFunction<_OneArgJsonC, _OneArgJsonDart>(
+    sentientCryptoEncrypt = _lib.lookupFunction<OneArgJsonC, OneArgJsonDart>(
         'sentient_crypto_encrypt');
-    sentientCryptoDecrypt = _lib.lookupFunction<_OneArgJsonC, _OneArgJsonDart>(
+    sentientCryptoDecrypt = _lib.lookupFunction<OneArgJsonC, OneArgJsonDart>(
         'sentient_crypto_decrypt');
     sentientCryptoHash = _lib
-        .lookupFunction<_OneArgJsonC, _OneArgJsonDart>('sentient_crypto_hash');
-    sentientCryptoAnalyze = _lib.lookupFunction<_OneArgJsonC, _OneArgJsonDart>(
+        .lookupFunction<OneArgJsonC, OneArgJsonDart>('sentient_crypto_hash');
+    sentientCryptoAnalyze = _lib.lookupFunction<OneArgJsonC, OneArgJsonDart>(
         'sentient_crypto_analyze');
     sentientFreeString =
-        _lib.lookupFunction<_FreeStringC, _FreeStringDart>('sentient_free_string');
+        _lib.lookupFunction<FreeStringC, FreeStringDart>('sentient_free_string');
   }
 
   /// Locates and opens the unified `libsentient_ai` dynamic library.
@@ -185,10 +185,18 @@ class SentientFfiBindings {
         '/usr/local/lib/libsentient_ai.so',
         '/usr/lib/libsentient_ai.so',
       ];
+      Object? lastError;
       for (final candidate in candidates) {
         try {
           return DynamicLibrary.open(candidate);
-        } catch (_) {}
+        } catch (e) {
+          lastError ??= '$candidate: $e';
+        }
+      }
+      try {
+        return DynamicLibrary.process();
+      } catch (_) {
+        throw ArgumentError('Could not load libsentient_ai.so ($lastError)');
       }
     }
 

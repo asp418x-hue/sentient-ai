@@ -184,7 +184,7 @@ class SentientHttpClient {
       'hash_algo': hashAlgo,
       'fold_depth': foldDepth,
       if (saltHex != null && saltHex.trim().isNotEmpty) 'salt_hex': saltHex,
-      if (counter != null) 'counter': counter,
+      'counter': ?counter,
     });
     return CryptoHashResult.fromJson(res as Map<String, dynamic>);
   }

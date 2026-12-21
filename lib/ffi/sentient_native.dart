@@ -285,8 +285,8 @@ class SentientNative {
       'data': data,
       'hash_algo': hashAlgo,
       'fold_depth': foldDepth,
-      if (saltHex != null && saltHex.trim().isNotEmpty) 'salt_hex': saltHex,
-      if (counter != null) 'counter': counter,
+      'salt_hex': ?saltHex?.trim().isNotEmpty == true ? saltHex : null,
+      'counter': ?counter,
     });
     if (res is Map<String, dynamic>) {
       if (res.containsKey('error')) {
