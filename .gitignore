@@ -1,1 +1,11 @@
 /target
+/build
+/.dart_tool
+/.flutter-plugins
+/.flutter-plugins-dependencies
+/.packages
+/pubspec.lock.bak
+/android/local.properties
+/android/.gradle
+/android/app/build
+/linux/flutter/ephemeral

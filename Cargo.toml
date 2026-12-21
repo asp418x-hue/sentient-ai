@@ -3,9 +3,19 @@ name = "sentient-ai"
 version = "0.1.0"
 edition = "2024"
 
+[lib]
+name = "sentient_ai"
+path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "sentient-ai"
+path = "src/main.rs"
+
 [dependencies]
 aes = { version = "0.8.4", features = ["zeroize"] }
 axum = "0.8.9"
+cothink-system = { path = "cothink-system" }
 hmac = "0.12.1"
 libloading = "0.9.0"
 rand = "0.8.8"

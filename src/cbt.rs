@@ -1,12 +1,13 @@
 // src/cbt.rs
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ExaminationResult {
     pub raw_telemetry: String,
     pub verified_facts: Vec<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CandidatePath {
     pub id: String,
     pub description: String,
@@ -14,7 +15,7 @@ pub struct CandidatePath {
     pub confidence_score: f32, // Must be >= 0.70 to survive filtering
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct OemSynopsis {
     pub observed_state: String,
     pub eliminated_vectors: Vec<(String, String)>, // (Path ID, Reason)
