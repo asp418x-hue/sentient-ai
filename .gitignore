@@ -8,4 +8,5 @@
 /android/local.properties
 /android/.gradle
 /android/app/build
+/android/app/src/main/jniLibs
 /linux/flutter/ephemeral

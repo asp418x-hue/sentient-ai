@@ -1,0 +1,132 @@
+name: Build Unified Flutter App & Rust Core
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+concurrency:
+  group: flutter-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust-and-linux:
+    name: Rust Core, FFI Tests & Linux Bundle
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository and cothink-system submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Install Linux desktop dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libgtk-3-dev \
+            liblzma-dev
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run Rust unit tests
+        run: cargo test
+
+      - name: Build unified Rust library and server (release)
+        run: |
+          cargo build --release --lib
+          cargo build --release --bin sentient-ai
+
+      - name: Verify C-ABI exports via Python ctypes
+        run: python3 scripts/verify_ffi.py target/release/libsentient_ai.so
+
+      - name: Install Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Run Flutter tests against live glibc libsentient_ai.so
+        env:
+          SENTIENT_AI_LIB_DIR: ${{ github.workspace }}/target/release
+        run: flutter test
+
+      - name: Build Linux desktop bundle
+        run: |
+          flutter build linux --release
+          BUNDLE_DIR="build/linux/x64/release/bundle"
+          mkdir -p "$BUNDLE_DIR/lib"
+          cp target/release/libsentient_ai.so "$BUNDLE_DIR/lib/"
+          cp target/release/sentient-ai "$BUNDLE_DIR/"
+          tar -czf sentient-ai-linux-x64.tar.gz -C "$BUNDLE_DIR" .
+
+      - name: Upload Linux bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentient-ai-linux-x64
+          path: sentient-ai-linux-x64.tar.gz
+
+  android-apk:
+    name: Android APK (arm64-v8a + libsentient_ai.so)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository and cothink-system submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install Rust toolchain with Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Cache Cargo registry and target
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Cross-compile libsentient_ai.so for arm64-v8a
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_NDK_LATEST_HOME }}
+        run: |
+          mkdir -p android/app/src/main/jniLibs/arm64-v8a
+          cargo ndk -t arm64-v8a -o android/app/src/main/jniLibs build --release --lib
+          ls -lh android/app/src/main/jniLibs/arm64-v8a/libsentient_ai.so
+
+      - name: Install Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Build Android APK (release, arm64)
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+
+      - name: Upload Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentient-ai-android-arm64-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
